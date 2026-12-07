@@ -869,11 +869,13 @@ public class TestDataStudioService {
             }
             String id = specId.trim();
             List<RunView> runs = runHistoryService.list(id, null, null, null, null, null, 1);
+            List<RunView> planRuns = runHistoryService.list(id, null, null, null, null, "plan", 1);
             views.add(new SpecActivityView(
                     id,
                     studioStorage.countTestCases(id),
                     studioStorage.listEnvironments(id).size(),
-                    runs.isEmpty() ? null : runs.get(0)));
+                    runs.isEmpty() ? null : runs.get(0),
+                    planRuns.isEmpty() ? null : planRuns.get(0)));
         }
         return views;
     }

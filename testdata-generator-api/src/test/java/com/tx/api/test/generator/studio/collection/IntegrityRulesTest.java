@@ -309,6 +309,22 @@ class IntegrityRulesTest {
     }
 
     @Test
+    void theHomeCardKeepsTheLastPlanRunWhenOneCaseRunsAfterIt() {
+        TestCaseView testCase = studio.create(save("Card", null, null, null));
+        studio.runPlan(new com.tx.api.test.generator.studio.dto.RunPlanRequest(specId, planId, null, staging.id(),
+                null, null, null, null, null));
+        var afterPlan = studio.specActivity(List.of(specId)).get(0);
+        assertEquals("plan", afterPlan.lastPlanRun().trigger());
+        assertEquals(afterPlan.lastPlanRun().runId(), afterPlan.lastRun().runId());
+
+        studio.run(new com.tx.api.test.generator.studio.dto.RunTestRequest(testCase.id(), null, null, staging.id()));
+
+        var afterCase = studio.specActivity(List.of(specId)).get(0);
+        assertFalse(afterCase.lastRun().runId().equals(afterPlan.lastPlanRun().runId()), "the case run is the newest");
+        assertEquals(afterPlan.lastPlanRun().runId(), afterCase.lastPlanRun().runId(), "the card still shows the plan");
+    }
+
+    @Test
     void enabledIsStoredAsABoolean() {
         TestCaseView disabled = studio.create(save("Off", null, null, "N"));
 
